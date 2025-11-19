@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>QR Code Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+    }
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 10px;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      border-radius: 6px;
+      border: 1px solid #333;
+      background: #333;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #000;
+    }
+    #qr-container {
+      margin-top: 24px;
+      text-align: center;
+    }
+    #qrcode {
+      margin-top: 12px;
+    }
+    #downloadLink {
+      display: none;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>QR Code Generator</h1>
+
+  <div>
+    <label for="urlInput">Enter URL</label>
+    <input
+      type="text"
+      id="urlInput"
+      placeholder="Paste your Zoom link or any URL"
+    />
+    <button id="generateBtn">Generate QR Code</button>
+  </div>
+
+  <div id="qr-container">
+    <div id="qrcode"></div>
+    <a id="downloadLink" download="qr.png">Download QR as PNG</a>
+  </div>
+
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    const input = document.getElementById("urlInput");
+    const btn = document.getElementById("generateBtn");
+    const qrDiv = document.getElementById("qrcode");
+    const downloadLink = document.getElementById("downloadLink");
+
+    const qr = new QRCode(qrDiv, {
+      text: "",
+      width: 256,
+      height: 256,
+      correctLevel: QRCode.CorrectLevel.H,
+    });
+
+    function generateQR() {
+      const url = input.value.trim();
+      if (!url) {
+        alert("Please enter a URL.");
+        return;
+      }
+
+      qr.clear();
+      qr.makeCode(url);
+
+      setTimeout(() => {
+        const img = qrDiv.querySelector("img") || qrDiv.querySelector("canvas");
+        if (!img) return;
+
+        let dataUrl = img.tagName.toLowerCase() === "img"
+          ? img.src
+          : img.toDataURL("image/png");
+
+        downloadLink.href = dataUrl;
+        downloadLink.style.display = "inline-block";
+      }, 100);
+    }
+
+    btn.addEventListener("click", generateQR);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") generateQR();
+    });
+
+    window.addEventListener("load", () => input.focus());
+  </script>
+</body>
+</html>
